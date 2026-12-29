@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New client setup: a working demo</title>
+<style>
+:root{--ink:#17201c;--soft:#56625c;--line:#cfd6d1;--paper:#f3f5f2;--card:#fff;--go:#0b5c43;--go-soft:#e2efe8;--stop:#8f3a12;--stop-soft:#fbeadf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Segoe UI",Candara,"Helvetica Neue",sans-serif}
+h1,h2,h3,button,legend{font-family:Bahnschrift,"DIN Alternate","Franklin Gothic Medium","Arial Narrow",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 12px;max-width:19ch;text-wrap:balance}
+.lead{max-width:62ch;margin:0 0 28px;color:var(--soft)}
+.desk{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:28px;align-items:start}
+form,.out{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px}
+h2{font-size:22px;margin:0 0 16px}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 14px}
+input:not([type=checkbox]){display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 11px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #84918a;border-radius:4px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-size:15px;padding:0;margin-bottom:4px}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:44px;width:48%;margin:0;font-weight:400}
+.pick input{width:19px;height:19px;accent-color:var(--go)}
+button{min-height:46px;padding:9px 18px;font-size:17px;border-radius:4px;border:1px solid var(--go);background:#fff;color:var(--go);cursor:pointer}
+button.main{width:100%;background:var(--go);color:#fff}
+button:hover{background:var(--go-soft)}button.main:hover{background:#084632}
+:focus-visible{outline:3px solid #d08a17;outline-offset:2px}
+.try{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.try button{font-size:15px;margin:8px 8px 0 0;padding:7px 12px}
+.status{margin:0 0 20px;padding:13px 16px;border-radius:4px;background:var(--go-soft);color:var(--go);font-weight:600}
+.status.stop{background:var(--stop-soft);color:var(--stop)}
+.status ul{margin:6px 0 0;padding-left:20px;font-weight:400}
+.part{padding:18px 0;border-top:1px solid var(--line)}
+.part h3{font-size:18px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:15px;overflow-wrap:break-word}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid #e6eae7;vertical-align:top}
+th{color:var(--soft);font-weight:600}td:first-child{white-space:nowrap}
+.new td{background:var(--go-soft)}
+ul.tree{list-style:none;margin:0;padding:0}ul.tree ul{list-style:none;padding-left:22px;color:var(--soft)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0 14px;padding:16px;background:var(--paper);border-radius:4px}
+.desk>*{min-width:0;overflow-wrap:anywhere}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px}
+.about p,.about ul{max-width:58ch}.about ul{padding-left:20px}
+a{color:var(--go)}
+.hand{margin:0 0 30px}
+.hand ol{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;margin:0;padding:0}
+.hand b{display:block;font-size:15px}
+.typed{display:block;background:var(--stop-soft);border:1px solid var(--stop);border-radius:4px;padding:6px 10px;margin-top:3px;font-size:15px}
+.sum{margin:12px 0 0;font-weight:600;color:var(--go)}.sum.stop,.hand .sum{color:var(--stop)}
+.flow{margin:0 0 48px}
+.canvas{border:1px solid var(--line);border-radius:6px;background:#f7f8f8 radial-gradient(#c3c9c6 1px,transparent 1.3px) 0 0/18px 18px}
+.canvas svg{display:block;width:100%;height:auto;margin:0 auto}
+.canvas text{font:600 15px "Segoe UI",Candara,sans-serif;fill:var(--ink)}
+.canvas text.sub{font-weight:400;font-size:14px;fill:var(--soft)}
+.canvas text.port{font-weight:400;font-size:13px;fill:var(--soft)}
+.canvas text.items{font-size:13px;fill:#157347;opacity:0}
+.edge path{fill:none;stroke:#a3aaa7;stroke-width:2}
+.edge.done path{stroke:#1f9d61}.edge.done .items{opacity:1}
+.box{fill:#fff;stroke:#a3aaa7;stroke-width:2;transition:stroke .15s}
+.dot{fill:#8b9390}
+.icon{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tick{opacity:0}.tick circle{fill:#1f9d61}.tick path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.node.run .box{stroke:#e8590c;stroke-width:3.5}
+.node.done .box{stroke:#1f9d61;stroke-width:2.6}.node.done .tick{opacity:1}
+.node.held.done .box{stroke:#b4530f}.node.held.done .tick circle{fill:#b4530f}
+.runs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:820px){.desk,.about{grid-template-columns:1fr}.wrap{padding:24px 16px 48px}.about{gap:12px}.hand ol{grid-template-columns:1fr 1fr}.canvas svg{max-width:400px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Type in a new client once. Get everything set up.</h1>
+  <p class="lead">Setting up a client by hand often means typing the same details again and again. Here is the same job done both ways.</p>
+  <section class="hand">
+    <h2>By hand</h2>
+    <ol>
+      <li><b>Client folder</b><span class="typed">Protea Dental</span></li>
+      <li><b>Client list</b><span class="typed">Protea Dental, Lerato</span></li>
+      <li><b>Task list</b><span class="typed">Protea Dental, SEO</span></li>
+      <li><b>Welcome email</b><span class="typed">Hi Lerato, thanks for</span></li>
+    </ol>
+    <p class="sum">Typed four times. Any one can be wrong or forgotten.</p>
+  </section>
+  <section class="flow">
+    <h2>With one form</h2>
+    <div class="canvas" id="canvas"></div>
+    <p class="sum" id="flowsum" aria-live="polite"></p>
+    <div class="runs"><button type="button" id="runok">Run it</button><button type="button" id="runheld">Run it with a missing detail</button></div>
+  </section>
+  <h2>Try it yourself</h2>
+  <p class="lead">This is a working demo with a made-up client. Change anything you like. It runs in your browser, so nothing you type is saved or sent.</p>
+  <div class="desk">
+    <form id="form" novalidate>
+      <h2>New client</h2>
+      <label>Company <input name="company" autocomplete="off"></label>
+      <label>Contact person <input name="contact" autocomplete="off"></label>
+      <label>Contact email <input name="email" type="email" autocomplete="off"></label>
+      <label>Billing email <input name="billingEmail" type="email" autocomplete="off"></label>
+      <label>Account manager <input name="manager" autocomplete="off"></label>
+      <label>Start date <input name="startDate" type="date"></label>
+      <fieldset><legend>Services</legend><div id="services"></div></fieldset>
+      <button class="main">Set up this client</button>
+      <div class="try">See what happens when something is wrong:<br>
+        <button type="button" data-try="missing">No billing email</button><button type="button" data-try="twice">Same client twice</button>
+      </div>
+    </form>
+    <section class="out" aria-live="polite" id="out"></section>
+  </div>
+  <div class="about">
+    <section>
+      <h2>In your business</h2>
+      <ul>
+        <li>It would be built in your own accounts, with the tools you already use.</li>
+        <li>It never sends an email. A person reads the draft first.</li>
+        <li>If something is missing or looks like a duplicate, it stops and says why.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Who built this</h2>
+      <p>I'm Ashton. I also built <a href="https://trustedtradesmen.co.za/" rel="noopener">TrustedTrades</a>, a live South African site where homeowners send a job with photos, a tradesman prices it online, and the homeowner accepts or says no on a private link. It has logins, an admin side, email alerts and more than 600 automated tests.</p>
+    </section>
+  </div>
+</main>
+<script>
+// New-client setup: the rules. Pure functions, no disk and no network.
+// build.js pastes this file into workflow.json and into demo.html. Edit it here only.
+
+const SERVICES = {
+  'Google Ads': [['Get access to the Google Ads account', 1], ['Check that leads and sales are being tracked', 3], ['Send first campaign plan for approval', 5]],
+  'SEO': [['Get access to Search Console and Analytics', 1], ['Run the first site check', 4], ['Send the keyword list for approval', 7]],
+  'Social media': [['Get access to the social pages', 1], ['Collect logos, photos and brand rules', 2], ['Send the first month of posts for approval', 7]],
+  'Website': [['Get domain and hosting access', 1], ['Collect page text and photos', 5], ['Send the first page design', 10]],
+};
+const FOLDERS = ['01 Contract and billing', '02 Brand files', '03 Work', '04 Reports'];
+const EMAIL = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
+
+const clean = (v) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// "Protea Dental (Pty) Ltd" and "protea dental" are the same client.
+const nameKey = (s) => clean(s).toLowerCase().replace(/\(?\bpty\b\)?|\bltd\b|\bcc\b|\binc\b/g, ' ').replace(/[^\p{L}\p{N}]+/gu, '');
+
+// A client's name becomes a folder, so nothing in it may be able to climb out of the clients folder.
+const folderName = (s) => clean(s).replace(/[<>:"/\\|?*]+/g, ' ').replace(/\.+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+
+function readClient(raw) {
+  raw = raw || {};
+  const list = Array.isArray(raw.services) ? raw.services : String(raw.services || '').split(',');
+  return {
+    company: clean(raw.company),
+    contact: clean(raw.contact),
+    email: clean(raw.email).toLowerCase(),
+    billingEmail: clean(raw.billingEmail).toLowerCase(),
+    manager: clean(raw.manager),
+    startDate: clean(raw.startDate),
+    services: [...new Set(list.map(clean).filter(Boolean))],
+  };
+}
+
+function validDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00Z');
+  return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+}
+
+// Everything that would make a person stop and ask. An empty list means go.
+function findProblems(c, existing) {
+  const p = [];
+  if (!folderName(c.company)) p.push('The company name is missing.');
+  if (!c.contact) p.push('There is no contact person.');
+  if (!EMAIL.test(c.email)) p.push('The contact email is missing or mistyped.');
+  if (!EMAIL.test(c.billingEmail)) p.push('The billing email is missing or mistyped.');
+  if (!c.manager) p.push('Nobody on your team owns this client yet.');
+  if (!validDate(c.startDate)) p.push('The start date is missing or not a real date.');
+  if (!c.services.length) p.push('No service was picked.');
+  const unknown = c.services.filter((s) => !Object.hasOwn(SERVICES, s));
+  if (unknown.length) p.push('No task list exists for: ' + unknown.join(', ') + '.');
+  const twin = (existing || []).find((e) =>
+    (nameKey(c.company) && nameKey(e.company) === nameKey(c.company)) || (c.email && clean(e.email).toLowerCase() === c.email));
+  if (twin) p.push('This looks like a client you already have: ' + twin.company + '.');
+  return p;
+}
+
+function addWorkdays(iso, n) {
+  const d = new Date(iso + 'T00:00:00Z');
+  while (n > 0 || d.getUTCDay() === 0 || d.getUTCDay() === 6) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    if (n > 0 && d.getUTCDay() !== 0 && d.getUTCDay() !== 6) n--;
+  }
+  return d.toISOString().slice(0, 10);
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; };
+
+function planClient(c) {
+  const tasks = c.services
+    .flatMap((s) => SERVICES[s].map(([task, days]) => ({ service: s, task, owner: c.manager, due: addWorkdays(c.startDate, days) })))
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const needs = c.services.map((s) => '- ' + SERVICES[s][0][0].replace(/^Get access/, 'Access'));
+  return {
+    folder: folderName(c.company),
+    folders: FOLDERS,
+    tasks,
+    row: { company: c.company, contact: c.contact, email: c.email, billingEmail: c.billingEmail, services: c.services.join(', '), manager: c.manager, startDate: c.startDate },
+    email: {
+      to: c.email,
+      subject: 'Getting started with ' + c.company,
+      body: ['Hi ' + c.contact.split(' ')[0] + ',', '', 'Thanks for choosing us. ' + c.manager + ' will look after your account, and we start on ' + longDate(c.startDate) + '.', '',
+        'To begin, we need:', ...needs, '', 'Invoices will go to ' + c.billingEmail + '. Please reply if that should be someone else.', '', c.manager].join('\n'),
+    },
+  };
+}
+
+function setUpClient(raw, existing) {
+  const client = readClient(raw);
+  const problems = findProblems(client, existing);
+  return problems.length ? { ready: false, client, problems } : { ready: true, client, plan: planClient(client) };
+}
+
+// Spreadsheets run cells that start with = + - @, so those are turned into plain text.
+function csvLine(values) {
+  return values.map((v) => {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }).join(',') + '\n';
+}
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const form = $('#form'), out = $('#out');
+const START = [{ company: 'Kestrel Travel', contact: 'Pieter Nel', email: 'pieter@kestreltravel.example', services: 'SEO', manager: 'Naledi' }];
+const soon = new Date(); soon.setDate(soon.getDate() + 7);
+const SAMPLE = { company: 'Protea Dental', contact: 'Lerato Mokoena', email: 'lerato@proteadental.example', billingEmail: 'accounts@proteadental.example', manager: 'Naledi',
+  startDate: addWorkdays([soon.getFullYear(), String(soon.getMonth() + 1).padStart(2, '0'), String(soon.getDate()).padStart(2, '0')].join('-'), 0), services: ['Google Ads', 'SEO'] };
+let clients = [...START];
+
+$('#services').innerHTML = Object.keys(SERVICES).map((s) => `<label class="pick"><input type="checkbox" name="services" value="${esc(s)}">${esc(s)}</label>`).join('');
+const fill = (c) => { for (const el of form.elements) if (el.name) el.type === 'checkbox' ? (el.checked = c.services.includes(el.value)) : (el.value = c[el.name]); };
+const read = () => { const d = new FormData(form); return { ...Object.fromEntries(d), services: d.getAll('services') }; };
+const list = (isNew) => `<div class="part"><h3>Client list</h3><div class="scroll"><table><tr><th>Company</th><th>Contact</th><th>Services</th><th>Manager</th></tr>${clients.map((c, i) => `<tr class="${isNew && i === clients.length - 1 ? 'new' : ''}"><td>${esc(c.company)}</td><td>${esc(c.contact)}</td><td>${esc(c.services)}</td><td>${esc(c.manager)}</td></tr>`).join('')}</table></div></div>`;
+
+function show(r) {
+  if (!r.ready) {
+    out.innerHTML = `<h2>What your team sees</h2><div class="status stop">Stopped. Nothing was created.<ul>${r.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>${list(false)}`;
+    return;
+  }
+  const p = r.plan;
+  clients.push(p.row);
+  out.innerHTML = `<h2>What your team sees</h2><p class="status">${esc(p.row.company)} is set up. One thing left: read the welcome email.</p>
+    <div class="part"><h3>Welcome email, waiting for a person</h3><div>To: ${esc(p.email.to)}<br>Subject: ${esc(p.email.subject)}</div><pre>${esc(p.email.body)}</pre><button type="button" id="approve">Approve</button></div>
+    <div class="part"><h3>Task list</h3><div class="scroll"><table><tr><th>Due</th><th>Task</th><th>Owner</th></tr>${p.tasks.map((t) => `<tr><td>${t.due}</td><td>${esc(t.task)}</td><td>${esc(t.owner)}</td></tr>`).join('')}</table></div></div>
+    <div class="part"><h3>Client folder</h3><ul class="tree"><li>${esc(p.folder)}<ul>${p.folders.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></li></ul></div>${list(true)}`;
+  $('#approve').onclick = (e) => { e.target.disabled = true; e.target.textContent = 'Approved. In this demo, nothing is sent.'; };
+}
+const run = () => {
+  show(setUpClient(read(), clients));
+  if (innerWidth <= 820) scrollTo({ top: out.getBoundingClientRect().top + scrollY - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+};
+form.onsubmit = (e) => { e.preventDefault(); run(); };
+document.querySelectorAll('[data-try]').forEach((b) => (b.onclick = () => {
+  const twice = b.dataset.try === 'twice';
+  clients = twice ? [...START, planClient(readClient(SAMPLE)).row] : [...START];
+  fill(twice ? { ...SAMPLE, company: 'Protea Dental (Pty) Ltd' } : { ...SAMPLE, billingEmail: '' });
+  run();
+}));
+// The picture: the same steps as workflow.json, drawn like an n8n canvas. Settings and Read Client List are folded into "Check the details".
+const NODES = {
+  form: { at: [[80, 120], [62, 60]], label: 'Client form', sub: 'Filled in once', color: '#6b3fa0', icon: 'M-14-17h28v34h-28zM-7-8h14M-7 0h14M-7 8h7' },
+  check: { at: [[270, 120], [62, 190]], label: 'Check the details', sub: 'Complete? New client?', color: '#b4530f', icon: 'M-17-11l4 4 7-8M-17 7l4 4 7-8M2-9h15M2 9h15' },
+  ready: { at: [[460, 120], [62, 320]], label: 'Ready?', sub: '', color: '#2b7a4b', icon: 'M-18 0h12M-6 0l10-11h13M-6 0l10 11h13M12-16l5 5-5 5M12 6l5 5-5 5' },
+  hold: { at: [[660, 320], [255, 450]], label: 'Ask a person', sub: 'Nothing is created', color: '#b4530f', icon: 'M0-17a17 17 0 1 0 .1 0M-5-7v14M5-7v14' },
+  folder: { at: [[660, 102], [62, 590]], label: 'Create folder and tasks', sub: 'Dated, with an owner', color: '#1b66b3', icon: 'M-18-13h13l4 5h19v22h-36z' },
+  mail: { at: [[860, 102], [62, 720]], label: 'Draft welcome email', sub: 'Never sent by itself', color: '#b3261e', icon: 'M-18-13h36v26h-36zM-18-12l18 14 18-14' },
+  list: { at: [[1050, 102], [62, 850]], label: 'Add to client list', sub: 'One new row', color: '#177245', icon: 'M-17-15h34v30h-34zM-17-5h34M-17 5h34M-5-15v30' },
+};
+const EDGES = [['form', 'check'], ['check', 'ready'], ['ready', 'folder', 'yes'], ['ready', 'hold', 'no'], ['folder', 'mail'], ['mail', 'list']];
+const narrow = matchMedia('(max-width:820px)');
+let turn = 0, lastHeld = false;
+
+function drawFlow() {
+  const v = narrow.matches ? 1 : 0, H = 40;
+  const edges = EDGES.map(([a, z, port]) => {
+    const [ax, ay] = NODES[a].at[v], [zx, zy] = NODES[z].at[v], off = port === 'yes' ? -18 : port === 'no' ? 18 : 0;
+    const [x1, y1, x2, y2] = v ? [ax + off, ay + H, zx + (port === 'yes' ? -18 : 0), zy - H] : [ax + H, ay + off, zx - H, zy];
+    const bend = v ? Math.min(60, (y2 - y1) / 2) : Math.max(36, (x2 - x1) / 2);
+    const d = v ? `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}` : `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;
+    const portText = !port ? '' : v ? `<text class="port" x="${port === 'yes' ? x1 - 7 : x1 + 1}" y="${y1 + (port === 'yes' ? 20 : 34)}" text-anchor="${port === 'yes' ? 'end' : 'start'}">${port}</text>` : `<text class="port" x="${x1 + (port === 'yes' ? 9 : 6)}" y="${port === 'yes' ? y1 - 8 : y1 + 34}">${port}</text>`;
+    const items = v ? `<text class="items" x="${port === 'no' ? 205 : x2 + 10}" y="${port === 'no' ? y2 - 22 : y2 - 14}">1 client</text>` : `<text class="items" x="${(x1 + x2) / 2 + (port === 'no' ? 14 : 4)}" y="${port === 'no' ? (y1 + y2) / 2 : Math.min(y1, y2) - 9}" text-anchor="${port === 'no' ? 'start' : 'middle'}">1 client</text>`;
+    return `<g class="edge" id="e-${a}-${z}"><path d="${d}"/>${portText}${items}<circle class="dot" cx="${x1}" cy="${y1}" r="5"/><rect class="dot" x="${x2 - (v ? 8 : 3)}" y="${y2 - (v ? 3 : 8)}" width="${v ? 16 : 6}" height="${v ? 6 : 16}" rx="1"/></g>`;
+  }).join('');
+  const nodes = Object.entries(NODES).map(([id, n]) => {
+    const [x, y] = n.at[v], side = v && id !== 'hold', tx = side ? 56 : 0, ty = side ? (n.sub ? -3 : 5) : 62;
+    const box = id === 'form' ? 'M-12-40H32a8 8 0 0 1 8 8V32a8 8 0 0 1-8 8H-12a28 28 0 0 1-28-28V-12a28 28 0 0 1 28-28z' : 'M-32-40H32a8 8 0 0 1 8 8V32a8 8 0 0 1-8 8H-32a8 8 0 0 1-8-8V-32a8 8 0 0 1 8-8z';
+    const anchor = side ? 'start' : 'middle';
+    return `<g class="node ${id === 'hold' ? 'held' : ''}" id="n-${id}" transform="translate(${x} ${y})"><path class="box" d="${box}"/><path class="icon" stroke="${n.color}" d="${n.icon}"/><g class="tick" transform="translate(28 28)"><circle r="9"/><path d="${id === 'hold' ? 'M0-4v4M0 4v.1' : 'M-4 0l3 3 5-6'}"/></g><text x="${tx}" y="${ty}" text-anchor="${anchor}">${n.label}</text>${n.sub ? `<text class="sub" x="${tx}" y="${ty + 19}" text-anchor="${anchor}">${n.sub}</text>` : ''}</g>`;
+  }).join('');
+  $('#canvas').innerHTML = `<svg viewBox="${v ? '0 0 350 920' : '0 0 1130 420'}" role="img" aria-label="Client form, then check the details. If ready: create the folder and tasks, draft the welcome email, add to the client list. If not ready: ask a person.">${edges}${nodes}</svg>`;
+}
+
+async function playFlow(held, still) {
+  const mine = ++turn, sum = $('#flowsum');
+  lastHeld = held;
+  drawFlow();
+  sum.textContent = '\u00a0';
+  const path = held ? ['form', 'check', 'ready', 'hold'] : ['form', 'check', 'ready', 'folder', 'mail', 'list'];
+  const wait = (ms) => (still || matchMedia('(prefers-reduced-motion: reduce)').matches ? null : new Promise((r) => setTimeout(r, ms)));
+  for (let i = 0; i < path.length; i++) {
+    if (i) $(`#e-${path[i - 1]}-${path[i]}`).classList.add('done');
+    const n = $('#n-' + path[i]);
+    n.classList.add('run');
+    await wait(520);
+    if (mine !== turn) return;
+    n.classList.replace('run', 'done');
+    await wait(180);
+    if (mine !== turn) return;
+  }
+  sum.className = held ? 'sum stop' : 'sum';
+  sum.textContent = held ? 'Stopped: the billing email is missing. Someone fixes it before anything is created.' : 'Typed once. Your team checks the email and sends it.';
+}
+$('#runok').onclick = () => playFlow(false);
+$('#runheld').onclick = () => playFlow(true);
+narrow.onchange = () => playFlow(lastHeld, true);
+playFlow(false);
+
+fill(SAMPLE);
+out.innerHTML = `<h2>What your team sees</h2><p>Press “Set up this client”. The folder, task list, client list and welcome email will appear here.</p>${list(false)}`;
+</script>
+</body>
+</html>
